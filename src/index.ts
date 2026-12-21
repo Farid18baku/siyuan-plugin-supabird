@@ -149,7 +149,14 @@ export default class SupaBirdPlugin extends Plugin {
 
 	// --- what to send ---------------------------------------------------------------------------------------------
 
-	private fromText(text: string, title = ""): Initial | null {
+	/** Title of the document being edited, for the source card when only part of it is sent. */
+	private activeDocTitle(): string {
+		const input = document.querySelector<HTMLElement>(".layout__wnd--active .protyle:not(.fn__none) .protyle-title__input")
+			?? document.querySelector<HTMLElement>(".protyle:not(.fn__none) .protyle-title__input");
+		return (input?.textContent ?? "").trim();
+	}
+
+	private fromText(text: string, title = this.activeDocTitle()): Initial | null {
 		const t = cleanMarkdown(text);
 		return t ? { text: t, files: [], mediaUrls: [], source: { title, url: "" } } : null;
 	}
@@ -191,7 +198,9 @@ export default class SupaBirdPlugin extends Plugin {
 	private async openFromBlocks(ids: string[]) {
 		try {
 			const parts = await Promise.all(ids.map((id) => kernel<{ kramdown: string }>("/api/block/getBlockKramdown", { id }).then((r) => r.kramdown)));
-			return this.open(await this.initial(joinBlocks(parts), ""));
+			const init = await this.initial(joinBlocks(parts), "");
+			if (init) init.source = { title: this.activeDocTitle(), url: "" };
+			return this.open(init);
 		} catch {
 			showMessage(this.i18n.readFailed, 6000, "error");
 			return this.open(null);

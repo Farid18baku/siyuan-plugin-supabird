@@ -43,7 +43,7 @@ function tiktokProblem(t) {
 const TZ = "Europe/Berlin";
 export const KEYS = { ok: "sb_live_mock_ok", free: "sb_live_mock_free" };
 
-const SET_A = { id: "6af6f28f3d61850002518bfe", name: "mike_dupa", is_default: true, can_post: true, status: "active", paused_reason: null, x_username: "mike_dupa" };
+const SET_A = { id: "6af6f28f3d61850002518bfe", name: "Main", is_default: true, can_post: true, status: "active", paused_reason: null, x_username: null };
 const SET_B = { id: "6af6f28f3d61850002518bff", name: "Studio", is_default: false, can_post: true, status: "active", paused_reason: null, x_username: "studio_hq" };
 const social = (network, username, name, extra = {}) => ({ network, account_id: `${network}-${username}`, username, name, needs_reconnect: false, on_for_new_posts: true, api_can_post: true, ...extra });
 
@@ -68,7 +68,7 @@ export function reset(over = {}) {
     { id: "p-sched-3", text: "Tomorrow morning thought: ship the small thing first.", status: "scheduled", kind: "post", scheduled_at: zonedToIso("2026-12-04", "09:00", TZ), created_at: "2026-12-02T10:10:00.000Z", social_set: null, networks: ["x", "threads"], media_count: 1 },
   ];
   state.published = [
-    { id: "p-pub-1", text: "Shipped the new pricing page today. Three things I changed and why.", posted_at: zonedToIso("2026-12-03", "09:00", TZ), created_at: "2026-12-02T08:00:00.000Z", social_set: null, published_urls: [{ network: "x", url: "https://x.com/mike_dupa/status/1", status: "published" }, { network: "threads", url: "https://threads.net/@mike_dupa/post/1", status: "published" }], waiting_for_url: [] },
+    { id: "p-pub-1", text: "Shipped the new pricing page today. Three things I changed and why.", posted_at: zonedToIso("2026-12-03", "09:00", TZ), created_at: "2026-12-02T08:00:00.000Z", social_set: null, published_urls: [{ network: "x", url: "https://x.com/alexrivera/status/1", status: "published" }, { network: "threads", url: "https://threads.net/@alexrivera/post/1", status: "published" }], waiting_for_url: [] },
   ];
   state.drafts = [
     ["The best onboarding email I ever got was two sentences long.", false, "2026-12-02"],
@@ -83,9 +83,9 @@ reset();
 function socialsForSet(set) {
   if (set.id === SET_B.id) return [social("x", "studio_hq", "Studio HQ"), social("linkedin", "studio-hq", "Studio HQ"), social("threads", "studio_hq", "Studio HQ")];
   return [
-    social("x", "mike_dupa", "Mikey Builds"), social("linkedin", "mikey-builds", "Mikey Builds"),
-    social("threads", "mike_dupa", "Mikey Builds"), social("bluesky", "mike.bsky.social", "Mikey Builds"),
-    social("instagram", "mike_dupa", "Mikey Builds", { needs_reconnect: false }), social("tiktok", "mike_dupa", "Mikey Builds"),
+    social("x", "", "Alex Rivera"), social("linkedin", "alex-rivera", "Alex Rivera"),
+    social("threads", "alexrivera", "Alex Rivera"), social("bluesky", "alexrivera.bsky.social", "Alex Rivera"),
+    social("instagram", "alexrivera", "Alex Rivera", { needs_reconnect: false }), social("tiktok", "alexrivera", "Alex Rivera"),
   ];
 }
 const sets = () => (state.multiSet ? [SET_A, SET_B] : [SET_A]).map((s) => ({ ...s, socials: socialsForSet(s) }));
@@ -184,7 +184,7 @@ const server = createServer(async (req, res) => {
   const q = url.searchParams;
   const origin = `http://${req.headers.host}`;
 
-  if (path === "/v1/me" && req.method === "GET") return json(res, 200, { name: "Mikey Builds", x_username: "mike_dupa", plan: "pro", handles: [], social_sets_count: sets().length, auth: { type: "api_key" } });
+  if (path === "/v1/me" && req.method === "GET") return json(res, 200, { name: "Alex Rivera", x_username: null, plan: "pro", handles: [], social_sets_count: sets().length, auth: { type: "api_key" } });
   if (path === "/v1/social-sets") return json(res, 200, { data: sets() });
   if (path === "/v1/socials") {
     const set = sets().find((s) => s.id === q.get("social_set")) ?? sets()[0];

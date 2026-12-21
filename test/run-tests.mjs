@@ -36,7 +36,7 @@ if (!nb) { nb = (await sy("/api/notebook/createNotebook", { name: "Test" })).dat
 await sy("/api/notebook/openNotebook", { notebook: nb });
 for (const d of (await sy("/api/filetree/listDocsByPath", { notebook: nb, path: "/" })).data?.files ?? []) await sy("/api/filetree/removeDocByID", { id: d.id });
 // a local picture in the workspace assets folder
-const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+const PNG = readFileSync(join(root, "test", "launch-shot.png"));
 const fd = new FormData(); fd.append("assetsDirPath", "/assets/"); fd.append("file[]", new Blob([PNG], { type: "image/png" }), "launch-shot.png");
 const up = await (await fetch(`${SY}/api/asset/upload`, { method: "POST", headers: { Authorization: `Token ${TOKEN}` }, body: fd })).json();
 const assetPath = Object.values(up.data.succMap)[0];
@@ -91,6 +91,20 @@ async function openFile(page, title) {
 	await page.waitForSelector(`.protyle-title__input`, { timeout: 10000, state: 'attached' });
 	await wait(800);
 }
+
+// Visual check for the outline icons: every stroke icon in the dialog must compute to fill none and look the same as when
+// fill none is forced (SiYuan's CSS once filled them, which drew solid blobs).
+async function iconsAreOutlines(page) {
+	const info = await page.evaluate(() => [...document.querySelectorAll(".sbs-dialog svg.sb-ico")].filter((e) => e.getClientRects().length).map((e) => ({ cls: e.getAttribute("class"), fill: getComputedStyle(e).fill, stroke: getComputedStyle(e).stroke })));
+	const bad = info.filter((i) => i.fill !== "none" || i.stroke === "none");
+	const els = page.locator(".sbs-dialog svg.sb-ico");
+	const before = []; for (let i = 0; i < await els.count(); i++) if (await els.nth(i).isVisible()) before.push(await els.nth(i).screenshot({ animations: "disabled" }));
+	await page.addStyleTag({ content: ".sbs-dialog svg.sb-ico, .sbs-dialog svg.sb-ico * { fill: none !important }" });
+	const after = []; for (let i = 0; i < await els.count(); i++) if (await els.nth(i).isVisible()) after.push(await els.nth(i).screenshot({ animations: "disabled" }));
+	await page.evaluate(() => document.head.querySelector("style:last-of-type")?.remove());
+	const diff = before.filter((b, i) => !b.equals(after[i])).length;
+	return { n: info.length, bad: bad.length, diff, detail: JSON.stringify(bad.slice(0, 2)) };
+}
 const topbar = (page) => page.locator('.toolbar__item[aria-label="SupaBird"]');
 const dialog = (page) => page.locator(".sbs-dialog");
 const palette = (page, key) => page.evaluate(([k]) => { const p = window.siyuan.ws.app.plugins.find((x) => x.name === "siyuan-plugin-supabird"); return p.commands.find((c) => c.langKey === k).callback?.(); }, [key]);
@@ -135,7 +149,9 @@ try {
 	await page.waitForSelector(".sbs-dialog .sb-composer .sb-chip");
 	check("A valid key (GET /v1/me) opens the composer", true);
 	const stored = JSON.parse(readFileSync(join(WS, "data", "storage", "petal", "siyuan-plugin-supabird", "settings"), "utf8"));
-	check("The key is stored in the plugin's storage file; the rejected keys are not", stored.apiKey === KEYS.ok && stored.account?.x_username === "mike_dupa");
+	check("The key is stored in the plugin's storage file; the rejected keys are not", stored.apiKey === KEYS.ok && stored.account?.name === "Alex Rivera");
+	for (const n of ["X", "LinkedIn", "Threads"]) await setNet(page, n, true);
+	{ const r = await iconsAreOutlines(page); check("Composer icons (Thread, Media, Emoji, Save draft, Schedule, Dashboard...) render as outlines, not filled blobs", r.n >= 6 && r.bad === 0 && r.diff === 0, `${r.n} icons, ${r.bad} filled, ${r.diff} differ from the forced-outline look ${r.detail}`); }
 	await shot(page, "02-composer-doc");
 
 	/* ---- 2. whole document -> post */
@@ -143,12 +159,13 @@ try {
 	check("Document prefill is cleaned (no #, **, ((ref)), image text; tag and link kept)", txt === "Launch week\n\nWe shipped the new thing and loved it.\n\n• one\n• two\n\nSee the site https://supabird.io #buildinpublic", JSON.stringify(txt));
 	check("Local picture and remote picture are attached (2 thumbs)", (await page.locator(".sbs-dialog .sb-thumb").count()) === 2, `${await page.locator(".sbs-dialog .sb-thumb").count()}`);
 	check("Source card names the document", /Launch week/.test(await page.locator(".sbs-dialog .sb-src").innerText()));
-	await setNet(page, "X", true); await setNet(page, "LinkedIn", false);
+	for (const n of ["X", "LinkedIn", "Threads"]) await setNet(page, n, true);
 	await page.click(".sbs-dialog .sb-sch-main");
 	await waitCond(page, ".sbs-dialog", /Scheduled|scheduled/);
 	let w = await lastWrite("/v1/posts");
-	check("Schedule uses next_slot on POST /v1/posts with the text and networks", w?.body?.next_slot === true && /Launch week/.test(w.body.text ?? w.body.thread?.[0]?.text ?? "") && JSON.stringify(w.body.networks) === '["x"]', JSON.stringify(w?.body).slice(0, 160));
+	check("Schedule uses next_slot on POST /v1/posts with the text and networks", w?.body?.next_slot === true && /Launch week/.test(w.body.text ?? w.body.thread?.[0]?.text ?? "") && JSON.stringify(w.body.networks) === '["x","linkedin","threads"]', JSON.stringify(w?.body).slice(0, 160));
 	check("The two pictures go as media (upload id and URL)", (w?.body?.media_ids?.length ?? 0) >= 1 && (w?.body?.media_urls?.length ?? 0) === 1, JSON.stringify({ ids: w?.body?.media_ids, urls: w?.body?.media_urls }));
+	{ const r = await iconsAreOutlines(page); check("The Scheduled confirmation's check icon renders as an outline", r.n >= 1 && r.bad === 0 && r.diff === 0, `${r.n} icons, ${r.bad} filled, ${r.diff} differ ${r.detail}`); }
 	await shot(page, "03-scheduled");
 	await page.click(".sbs-dialog >> text=Undo");
 	await wait(700);
@@ -191,6 +208,7 @@ try {
 	await page.waitForSelector(".sbs-dialog .sb-composer .sb-chip");
 	const selTxt = await page.locator('.sbs-dialog [data-part="0"]').inputValue();
 	check("Selected text (paragraph) becomes the post, not the whole document", /^We shipped the new thing/.test(selTxt) && !/Launch week\n/.test(selTxt), JSON.stringify(selTxt).slice(0, 100));
+	check("Source card names the document for a selection too (not blank)", /Launch week/.test(await page.locator(".sbs-dialog .sb-src").innerText()));
 	await shot(page, "06-selection");
 	await page.locator(".sbs-dialog .sb-ic").click(); await wait(400);
 
@@ -209,7 +227,7 @@ try {
 	check("Settings panel has the API key field (masked) and the stored key is in it", (await page.locator(".b3-dialog input[placeholder='sb_live_...']").getAttribute("type")) === "password" && (await page.locator(".b3-dialog input[placeholder='sb_live_...']").inputValue()) === KEYS.ok);
 	await page.locator(".b3-dialog button:has-text('Test connection')").click();
 	await page.waitForSelector("#message >> text=connected", { timeout: 8000 }).catch(() => {});
-	check("Test connection shows the account name", /@mike_dupa/.test(await page.locator("#message").innerText().catch(() => "")));
+	check("Test connection shows the account name", /Alex Rivera/.test(await page.locator("#message").innerText().catch(() => "")));
 	await page.keyboard.press("Escape");
 
 	/* ---- 7. a rejected key sends the user back to the connect screen */

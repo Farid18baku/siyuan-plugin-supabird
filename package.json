@@ -1,6 +1,6 @@
 {
   "name": "siyuan-plugin-supabird",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Send a SiYuan document or selection to SupaBird as a post: schedule it to your next free slot or a time you pick, or save it as a draft.",
   "license": "MIT",
   "author": "SupaBird",

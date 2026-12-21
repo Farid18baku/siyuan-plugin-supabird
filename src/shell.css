@@ -5,3 +5,6 @@
 .sb-root.sbs-root { width: 100%; height: 100%; border-radius: 0; }
 .sb-root { --font: system-ui, -apple-system, "Segoe UI", sans-serif; --serif: Georgia, serif; }
 .sb-root .sb-btn-ico { fill: #fff; }
+/* SiYuan sets `svg { fill: currentColor }`, which beats the icons' fill="none" attribute and turns the outline icons into
+   solid blobs. Keep the composer's stroke icons as outlines. */
+.sb-root svg.sb-ico, .sb-root svg.sb-ico * { fill: none; }
