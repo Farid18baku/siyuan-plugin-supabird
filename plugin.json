@@ -1,0 +1,26 @@
+{
+  "name": "siyuan-plugin-supabird",
+  "author": "Farid18baku",
+  "url": "https://github.com/Farid18baku/siyuan-plugin-supabird",
+  "version": "1.0.0",
+  "minAppVersion": "3.8.5",
+  "backends": ["all"],
+  "frontends": ["all"],
+  "displayName": {
+    "default": "SupaBird",
+    "zh-CN": "SupaBird 社交媒体发布"
+  },
+  "description": {
+    "default": "Send a SiYuan document or selection to SupaBird: schedule it as a social media post or save it as a draft",
+    "zh-CN": "把思源文档或选中内容发送到 SupaBird：定时发布到社交媒体，或保存为草稿"
+  },
+  "readme": {
+    "default": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "icon": "icon.png",
+  "funding": {
+    "custom": ["https://supabird.io"]
+  },
+  "keywords": ["SupaBird", "social media", "scheduling", "X", "LinkedIn", "Threads", "Bluesky", "社交媒体", "定时发布"]
+}

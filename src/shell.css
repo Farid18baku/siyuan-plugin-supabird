@@ -1,0 +1,7 @@
+/* SupaBird for SiYuan: the composer fills the plugin's dialog. */
+.sbs-dialog .b3-dialog__body { padding: 0; }
+.sbs-dialog .b3-dialog__header { display: none; }
+.sbs-host { height: 100%; }
+.sb-root.sbs-root { width: 100%; height: 100%; border-radius: 0; }
+.sb-root { --font: system-ui, -apple-system, "Segoe UI", sans-serif; --serif: Georgia, serif; }
+.sb-root .sb-btn-ico { fill: #fff; }
