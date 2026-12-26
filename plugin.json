@@ -2,7 +2,7 @@
   "name": "siyuan-plugin-supabird",
   "author": "Farid18baku",
   "url": "https://github.com/Farid18baku/siyuan-plugin-supabird",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "3.8.5",
   "backends": ["all"],
   "frontends": ["all"],
@@ -19,6 +19,7 @@
     "zh-CN": "README.zh-CN.md"
   },
   "icon": "icon.png",
+  "preview": "preview.png",
   "funding": {
     "custom": ["https://supabird.io"]
   },

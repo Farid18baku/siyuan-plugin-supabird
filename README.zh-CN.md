@@ -2,7 +2,7 @@
 
 把思源文档、选中的块或选中的文字发送到 SupaBird，作为社交媒体帖子。可定时到下一个空闲发布时段或你指定的时间，也可保存为 SupaBird 草稿。
 
-**需要 SupaBird 账号。SupaBird 是付费服务，提供免费试用。** 插件免费，其背后的 SupaBird 账号需要试用或付费。在 [supabird.io](https://supabird.io) 开始免费试用。
+**需要 SupaBird 账号。SupaBird 是付费服务，提供免费试用。** 没有免费套餐。在 [supabird.io](https://supabird.io) 开始免费试用。
 
 SupaBird 是社交媒体增长助手，支持所有主流社交媒体平台。
 

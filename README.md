@@ -2,7 +2,7 @@
 
 Send a SiYuan document, the selected blocks or the selected text to SupaBird as a post. Schedule it to your next free posting slot or to a time you pick, or save it as a draft in SupaBird.
 
-**Requires a SupaBird account. SupaBird is a paid service with a free trial.** The plugin is free; the SupaBird account behind it is not. Start the free trial at [supabird.io](https://supabird.io). After the trial SupaBird needs a paid plan.
+**Requires a SupaBird account. SupaBird is a paid service with a free trial.** There is no free plan. Start the free trial at [supabird.io](https://supabird.io). After the trial SupaBird needs a paid plan.
 
 SupaBird is a social media growth agent. It supports all major social media platforms.
 

@@ -32,5 +32,5 @@ await build({
 const composerCss = readFileSync(join(here, "src", "composer", "composer.css"), "utf8").replace(/^@font-face.*\n/gm, "");
 writeFileSync(join(here, "dist", "index.css"), `${composerCss}\n${readFileSync(join(here, "src", "shell.css"), "utf8")}`);
 cpSync(join(here, "src", "i18n"), join(here, "dist", "i18n"), { recursive: true });
-for (const f of ["plugin.json", "icon.png", "README.md", "README.zh-CN.md", "LICENSE"]) if (existsSync(join(here, f))) cpSync(join(here, f), join(here, "dist", f));
+for (const f of ["plugin.json", "icon.png", "preview.png", "README.md", "README.zh-CN.md", "LICENSE"]) if (existsSync(join(here, f))) cpSync(join(here, f), join(here, "dist", f));
 console.log("built dist/");
